@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest requests
+
+      - name: 语法检查（按 3.11 规则，含 BOM / f-string 检查）
+        run: python tools/check_syntax.py --ver 3.11
+
+      - name: 单元测试
+        working-directory: src
+        env:
+          PYTHONPATH: .
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m pytest -q --maxfail=1
+
+  redaction:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 确认没有凭据、真实样本与日志
+        run: |
+          set -e
+          if git ls-files | grep -Ei '^(.*/)?(\.session\.json|accounts\.json|account\.txt|_real_obs\.bin|_ckpt_last\.json)$'; then
+            echo "::error::仓库里混入了凭据或真实抓包样本"
+            exit 1
+          fi
+          if git ls-files | grep -E '\.log$'; then
+            echo "::error::仓库里混入了运行日志"
+            exit 1
+          fi
+          echo "clean"
