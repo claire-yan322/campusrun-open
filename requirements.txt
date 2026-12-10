@@ -1,0 +1,10 @@
+# 运行时依赖
+# Python 协议层本身只用标准库；requests 只在需要连接池/代理时才用得上
+requests>=2.31.0
+
+# 测试
+pytest>=7.4.0
+
+# 离线工具（tools/ 里的绘图脚本）
+# 只有跑 tools/preview.py 才需要，可选安装：
+# matplotlib>=3.8.0

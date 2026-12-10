@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">校园跑</string>
+    <color name="brand">#C7202A</color>
+    <color name="brand_dark">#8E1319</color>
+    <color name="surface">#FBF6E9</color>
+    <color name="card">#FFFFFF</color>
+    <color name="text_main">#1F1B16</color>
+    <color name="text_sub">#77705F</color>
+    <color name="ok">#1B7F3B</color>
+    <color name="warn">#A86A00</color>
+    <color name="err">#B3261E</color>
+    <color name="info">#2A5DB0</color>
+    <color name="mono_dim">#8C8477</color>
+</resources>

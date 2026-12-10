@@ -1,0 +1,508 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface"
+    android:orientation="vertical">
+
+    <!-- 顶部插画 -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="168dp">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/app_name"
+            android:scaleType="centerCrop"
+            android:src="@drawable/banner" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#4D000000" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="校园跑"
+                android:textColor="#FFFFFF"
+                android:textSize="25sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/who"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/pill_brand"
+                android:paddingStart="12dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="4dp"
+                android:text="未登录"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- 分段切换 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="14dp">
+
+        <TextView
+            android:id="@+id/tabRun"
+            style="@style/TabOn"
+            android:text="跑步" />
+
+        <TextView
+            android:id="@+id/tabHistory"
+            style="@style/TabOff"
+            android:text="记录" />
+
+        <TextView
+            android:id="@+id/tabAccounts"
+            style="@style/TabOff"
+            android:text="账号" />
+
+        <TextView
+            android:id="@+id/tabLog"
+            style="@style/TabOff"
+            android:text="日志" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- ================= 跑步 ================= -->
+        <ScrollView
+            android:id="@+id/paneRun"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <!-- 今日状态 -->
+                <LinearLayout
+                    android:id="@+id/todayCard"
+                    style="@style/Card"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/CardTitle"
+                        android:text="今日" />
+
+                    <TextView
+                        android:id="@+id/todayText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="登录后显示"
+                        android:textColor="@color/text_sub"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <!-- 操作结果：每点一个功能按钮都在这里立刻出结果 -->
+                <LinearLayout
+                    android:id="@+id/resultCard"
+                    style="@style/Card"
+                    android:layout_marginTop="10dp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/resultTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="操作结果"
+                            android:textColor="@color/text_main"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/resultMore"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/pill_dark"
+                            android:paddingStart="10dp"
+                            android:paddingTop="3dp"
+                            android:paddingEnd="10dp"
+                            android:paddingBottom="3dp"
+                            android:text="看日志"
+                            android:textColor="#FFFFFF"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/resultBody"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:lineSpacingExtra="3dp"
+                        android:textColor="@color/text_sub"
+                        android:textSize="13sp"
+                        android:textIsSelectable="true" />
+                </LinearLayout>
+
+                <!-- 登录 -->
+                <LinearLayout
+                    android:id="@+id/loginBox"
+                    style="@style/Card"
+                    android:layout_marginTop="10dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/CardTitle"
+                        android:text="登录" />
+
+                    <EditText
+                        android:id="@+id/phone"
+                        style="@style/Input"
+                        android:layout_marginTop="8dp"
+                        android:hint="手机号"
+                        android:inputType="phone"
+                        android:maxLength="11" />
+
+                    <EditText
+                        android:id="@+id/pass"
+                        style="@style/Input"
+                        android:layout_marginTop="8dp"
+                        android:hint="密码"
+                        android:inputType="textPassword" />
+
+                    <Button
+                        android:id="@+id/btnLogin"
+                        style="@style/BtnPrimary"
+                        android:layout_marginTop="10dp"
+                        android:text="登录" />
+                </LinearLayout>
+
+                <!-- 操作 -->
+                <LinearLayout
+                    android:id="@+id/actionBox"
+                    style="@style/Card"
+                    android:layout_marginTop="10dp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        style="@style/CardTitle"
+                        android:text="跑一次" />
+
+                    <TextView
+                        style="@style/Label"
+                        android:text="组别（女生单次最低 2000 米）" />
+
+                    <RadioGroup
+                        android:id="@+id/genderGroup"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <RadioButton
+                            android:id="@+id/gMale"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:checked="true"
+                            android:text="男生" />
+
+                        <RadioButton
+                            android:id="@+id/gFemale"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="女生" />
+                    </RadioGroup>
+
+                    <TextView
+                        style="@style/Label"
+                        android:text="配速首位（留空=随机，填 8 表示 8 分开头）" />
+
+                    <EditText
+                        android:id="@+id/paceMin"
+                        style="@style/Input"
+                        android:hint="例如 8"
+                        android:inputType="number"
+                        android:maxLength="2" />
+
+                    <Button
+                        android:id="@+id/btnPreview"
+                        style="@style/BtnSecondary"
+                        android:layout_marginTop="10dp"
+                        android:text="预览路线（不提交）" />
+
+                    <com.yjy.campusrun.TrackView
+                        android:id="@+id/trackView"
+                        android:layout_width="match_parent"
+                        android:layout_height="230dp"
+                        android:layout_marginTop="10dp" />
+
+                    <Button
+                        android:id="@+id/btnPlan"
+                        style="@style/BtnSecondary"
+                        android:layout_marginTop="10dp"
+                        android:text="只出方案，不提交" />
+
+                    <Button
+                        android:id="@+id/btnRunScored"
+                        style="@style/BtnPrimary"
+                        android:layout_marginTop="8dp"
+                        android:text="跑计分跑（每天一次）" />
+
+                    <Button
+                        android:id="@+id/btnRunFree"
+                        style="@style/BtnSecondary"
+                        android:layout_marginTop="8dp"
+                        android:text="跑自由跑" />
+
+                    <Button
+                        android:id="@+id/btnRules"
+                        style="@style/BtnSecondary"
+                        android:layout_marginTop="8dp"
+                        android:text="查看学校规则" />
+
+                    <Button
+                        android:id="@+id/btnSemester"
+                        style="@style/BtnSecondary"
+                        android:layout_marginTop="8dp"
+                        android:text="学期进度" />
+
+                    <Button
+                        android:id="@+id/btnQuota"
+                        style="@style/BtnSecondary"
+                        android:layout_marginTop="8dp"
+                        android:text="自由跑还剩多少额度" />
+
+                    <Button
+                        android:id="@+id/btnLogout"
+                        style="@style/BtnSecondary"
+                        android:layout_marginTop="8dp"
+                        android:text="退出登录" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ================= 记录 ================= -->
+        <LinearLayout
+            android:id="@+id/paneHistory"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="14dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                style="@style/Card"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/CardTitle"
+                        android:layout_weight="1"
+                        android:text="最近记录" />
+
+                    <TextView
+                        android:id="@+id/btnRefreshHistory"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/pill_dark"
+                        android:paddingStart="12dp"
+                        android:paddingTop="5dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="5dp"
+                        android:text="刷新"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <ListView
+                    android:id="@+id/listHistory"
+                    android:layout_width="match_parent"
+                    android:layout_height="420dp"
+                    android:layout_marginTop="6dp"
+                    android:divider="@null"
+                    android:dividerHeight="0dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ================= 账号 ================= -->
+        <LinearLayout
+            android:id="@+id/paneAccounts"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="14dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                style="@style/Card"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/CardTitle"
+                        android:layout_weight="1"
+                        android:text="账号库" />
+
+                    <TextView
+                        android:id="@+id/btnRefreshAccounts"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/pill_dark"
+                        android:paddingStart="12dp"
+                        android:paddingTop="5dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="5dp"
+                        android:text="刷新"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="点一下就能切过去，有令牌的号不用再走滑块"
+                    android:textColor="@color/text_sub"
+                    android:textSize="12sp" />
+
+                <ListView
+                    android:id="@+id/listAccounts"
+                    android:layout_width="match_parent"
+                    android:layout_height="380dp"
+                    android:layout_marginTop="6dp"
+                    android:divider="@null"
+                    android:dividerHeight="0dp" />
+
+                <Button
+                    android:id="@+id/btnRunAll"
+                    style="@style/BtnPrimary"
+                    android:layout_marginTop="8dp"
+                    android:text="库里所有号各跑一次（计分跑）" />
+
+                <Button
+                    android:id="@+id/btnCheckpoints"
+                    style="@style/BtnSecondary"
+                    android:layout_marginTop="8dp"
+                    android:text="查看官方点位（只读）" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ================= 日志 ================= -->
+        <LinearLayout
+            android:id="@+id/paneLog"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="14dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                style="@style/Card"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/CardTitle"
+                        android:layout_weight="1"
+                        android:text="运行日志" />
+
+                    <TextView
+                        android:id="@+id/btnCopy"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/pill_brand"
+                        android:paddingStart="12dp"
+                        android:paddingTop="5dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="5dp"
+                        android:text="复制"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/btnClear"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/pill_dark"
+                        android:paddingStart="12dp"
+                        android:paddingTop="5dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="5dp"
+                        android:text="清空"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <ScrollView
+                    android:id="@+id/logScroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/log_bg"
+                    android:padding="10dp">
+
+                    <TextView
+                        android:id="@+id/output"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/text_main"
+                        android:textIsSelectable="true"
+                        android:textSize="12sp"
+                        android:typeface="monospace" />
+                </ScrollView>
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <WebView
+        android:id="@+id/webview"
+        android:layout_width="match_parent"
+        android:layout_height="300dp"
+        android:visibility="gone" />
+</LinearLayout>

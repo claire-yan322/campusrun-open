@@ -1,0 +1,70 @@
+# ---- 凭据与本机状态：绝对不要提交 ----
+.session.json
+accounts.json
+account.txt
+*.session.json
+cookies.txt
+*.pem
+*.p12
+*.jks
+*.keystore
+
+# ---- 运行产物 ----
+logs/
+run-log.txt
+*.log
+error-*.log
+crash-*.log
+_preview*.png
+preview_track.png
+dist/
+build/
+*.spec.bak
+
+# ---- 真实抓包样本（含真实坐标与 uid，勿提交）----
+_real_obs.bin
+*.bin
+!src/**/*.bin
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+.mypy_cache/
+.ruff_cache/
+
+# ---- Node ----
+node_modules/
+package-lock.json
+npm-debug.log*
+
+# ---- Android / Gradle ----
+.gradle/
+local.properties
+android/app/build/
+android/build/
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+.cxx/
+
+# ---- 极验官方资源（运行时下载，见 tools/fetch_gt4.py）----
+src/login/assets/gt4.js
+src/login/assets/gt4-index.html
+
+# ---- 编辑器 / 系统 ----
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 运行时缓存（含真实点位坐标）
+_ckpt_last.json

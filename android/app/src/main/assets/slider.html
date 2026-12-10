@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>极验</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #ffffff; }
+  #cap { padding: 8px; }
+  #hint { font: 13px/1.6 -apple-system, sans-serif; color: #888; padding: 8px 12px; }
+</style>
+<script src="https://static.geetest.com/v4/gt4.js"></script>
+</head>
+<body>
+<div id="cap"></div>
+<div id="hint">正在加载校验...</div>
+<script>
+var CAPTCHA_ID = new URLSearchParams(location.search).get('captcha_id') || '';
+var sent = false;
+var attempts = 0;
+
+function log(m) { try { Bridge.log(String(m)); } catch (e) {} }
+function fail(m) { try { Bridge.fail(String(m)); } catch (e) {} }
+function ready(payload) { try { Bridge.ready(JSON.stringify(payload)); } catch (e) {} }
+function done(payload) { try { Bridge.success(JSON.stringify(payload)); } catch (e) {} }
+
+function cleanUrl(bg) {
+  if (!bg || bg === 'none') return '';
+  var s = bg.trim();
+  if (s.indexOf('url(') === 0) s = s.slice(4);
+  if (s.charAt(s.length - 1) === ')') s = s.slice(0, -1);
+  if ((s.charAt(0) === '"' && s.charAt(s.length - 1) === '"') ||
+      (s.charAt(0) === "'" && s.charAt(s.length - 1) === "'")) {
+    s = s.slice(1, -1);
+  }
+  return s;
+}
+
+function loadImage(url) {
+  return new Promise(function (resolve, reject) {
+    var img = new Image();
+    img.crossOrigin = 'Anonymous';
+    img.onload = function () { resolve(img); };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+/* 边缘匹配：与桌面版 geetest_solver.js 同一套算法 */
+async function measure() {
+  var bgEl = document.querySelector('.geetest_bg');
+  var sliceEl = document.querySelector('.geetest_slice_bg');
+  var btnEl = document.querySelector('.geetest_btn');
+  if (!bgEl || !sliceEl || !btnEl) return null;
+
+  var bgUrl = cleanUrl(window.getComputedStyle(bgEl).backgroundImage);
+  var sliceUrl = cleanUrl(window.getComputedStyle(sliceEl).backgroundImage);
+  if (!bgUrl || !sliceUrl) return null;
+
+  var bgRect = bgEl.getBoundingClientRect();
+  var sliceRect = sliceEl.getBoundingClientRect();
+  var btnRect = btnEl.getBoundingClientRect();
+
+  var bgImg = await loadImage(bgUrl);
+  var sliceImg = await loadImage(sliceUrl);
+
+  var bgCanvas = document.createElement('canvas');
+  bgCanvas.width = bgImg.naturalWidth;
+  bgCanvas.height = bgImg.naturalHeight;
+  var bgCtx = bgCanvas.getContext('2d');
+  bgCtx.drawImage(bgImg, 0, 0);
+  var bgData = bgCtx.getImageData(0, 0, bgCanvas.width, bgCanvas.height).data;
+
+  var sliceCanvas = document.createElement('canvas');
+  sliceCanvas.width = sliceImg.naturalWidth;
+  sliceCanvas.height = sliceImg.naturalHeight;
+  var sliceCtx = sliceCanvas.getContext('2d');
+  sliceCtx.drawImage(sliceImg, 0, 0);
+  var sliceData = sliceCtx.getImageData(0, 0, sliceCanvas.width, sliceCanvas.height).data;
+
+  var bgW = bgCanvas.width, bgH = bgCanvas.height;
+  var bgEdge = new Uint8Array(bgW * bgH);
+  for (var y = 1; y < bgH - 1; y++) {
+    for (var x = 1; x < bgW - 1; x++) {
+      var L = function (xx, yy) {
+        var i = (yy * bgW + xx) * 4;
+        return bgData[i] * 0.299 + bgData[i + 1] * 0.587 + bgData[i + 2] * 0.114;
+      };
+      var gx = L(x + 1, y) - L(x - 1, y);
+      var gy = L(x, y + 1) - L(x, y - 1);
+      if (Math.sqrt(gx * gx + gy * gy) > 28) bgEdge[y * bgW + x] = 1;
+    }
+  }
+
+  var sliceW = sliceCanvas.width, sliceH = sliceCanvas.height;
+  var edgePoints = [];
+  for (var sy = 0; sy < sliceH; sy++) {
+    for (var sx = 0; sx < sliceW; sx++) {
+      var a = sliceData[(sy * sliceW + sx) * 4 + 3];
+      if (a > 50) {
+        var boundary = false;
+        var dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        for (var d = 0; d < dirs.length; d++) {
+          var nx = sx + dirs[d][0], ny = sy + dirs[d][1];
+          if (nx < 0 || nx >= sliceW || ny < 0 || ny >= sliceH ||
+              sliceData[(ny * sliceW + nx) * 4 + 3] <= 50) { boundary = true; break; }
+        }
+        if (boundary) edgePoints.push({ x: sx, y: sy });
+      }
+    }
+  }
+
+  var scale = bgRect.width / bgW;
+  var exactY = Math.round((sliceRect.top - bgRect.top) / scale);
+  var bestScore = 0, bestX = 0;
+  for (var dy = -3; dy <= 3; dy++) {
+    var testY = exactY + dy;
+    if (testY < 0 || testY + sliceH >= bgH) continue;
+    for (var targetX = 35; targetX < bgW - sliceW + 10; targetX++) {
+      var score = 0;
+      for (var i = 0; i < edgePoints.length; i++) {
+        var bx = targetX + edgePoints[i].x;
+        var by = testY + edgePoints[i].y;
+        if (bx >= 0 && bx < bgW && by >= 0 && by < bgH && bgEdge[by * bgW + bx] === 1) score++;
+      }
+      if (score > bestScore) { bestScore = score; bestX = targetX; }
+    }
+  }
+
+  return {
+    dist: bestX * scale,
+    scale: scale,
+    dpr: window.devicePixelRatio || 1,
+    btnX: btnRect.left + btnRect.width / 2,
+    btnY: btnRect.top + btnRect.height / 2,
+    trackW: bgRect.width,
+    score: bestScore,
+    y: exactY
+  };
+}
+
+function waitFor(sel, ms) {
+  return new Promise(function (resolve) {
+    var t0 = Date.now();
+    (function loop() {
+      var el = document.querySelector(sel);
+      if (el) return resolve(el);
+      if (Date.now() - t0 > ms) return resolve(null);
+      setTimeout(loop, 120);
+    })();
+  });
+}
+
+// 测量当前这道题，把结果交给 Java 去拖；图还没出来就多等一会儿
+async function pushPosition(deep) {
+  await waitFor('.geetest_btn', 15000);
+  var box = await waitFor('.geetest_bg', 15000);
+  if (!box) { fail('背景图未出现'); return; }
+  for (var i = 0; i < 40; i++) {
+    try {
+      var m = await measure();
+      if (m && m.score > 0 && m.dist > 0) {
+        ready(m);
+        log('measure ok dist=' + m.dist.toFixed(1) + ' score=' + m.score
+            + ' attempt=' + attempts);
+        return;
+      }
+    } catch (e) { log('measure retry: ' + e); }
+    await new Promise(function (r) { setTimeout(r, 250); });
+  }
+  if (deep) fail('缺口识别失败');
+  else setTimeout(function () { pushPosition(true); }, 400);
+}
+
+async function main() {
+  if (!CAPTCHA_ID) { fail('captcha_id 缺失'); return; }
+  if (typeof initGeetest4 !== 'function') { fail('gt4.js 未加载'); return; }
+
+  initGeetest4({ captchaId: CAPTCHA_ID, product: 'bind', protocol: 'https://' }, function (captcha) {
+    captcha.appendTo('#cap');
+    document.getElementById('hint').style.display = 'none';
+
+    captcha.onSuccess(function () {
+      if (sent) return;
+      sent = true;
+      var v = captcha.getValidate() || {};
+      done({
+        lot_number: v.lot_number || '',
+        captcha_output: v.captcha_output || '',
+        pass_token: v.pass_token || '',
+        gen_time: v.gen_time || ''
+      });
+    });
+    captcha.onError(function (e) { fail('onError: ' + JSON.stringify(e || {})); });
+    captcha.onFail && captcha.onFail(function (e) {
+      attempts++;
+      log('onFail #' + attempts + ' ' + JSON.stringify(e || {}));
+      if (attempts >= 3) {
+        fail('onFail x' + attempts + ': ' + JSON.stringify(e || {}));
+        return;
+      }
+      // 极验失败后会换一道新题：稍等一下重新测，再让 Java 拖一次
+      // 先 reset 让极验换一道新题，不然测到的还是那张错图
+      setTimeout(function () {
+        try { captcha.reset && captcha.reset(); } catch (e) {}
+        pushPosition(false);
+      }, 380);
+    });
+
+    captcha.showBox && captcha.showBox();
+
+    pushPosition(false);
+  });
+}
+
+main();
+</script>
+</body>
+</html>
