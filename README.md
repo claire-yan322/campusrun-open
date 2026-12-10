@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="android/app/src/main/res/drawable-nodpi/banner.png" alt="CampusRun · 秋日校园里，一名身穿红白运动服的跑者" width="100%">
-</p>
-
 <h1 align="center">CampusRun · 校园跑</h1>
 
 <p align="center">
@@ -10,12 +6,22 @@
 </p>
 
 <p align="center">
-  <a href="#快速开始"><strong>快速开始</strong></a>　·　
+  <a href="https://github.com/claire-yan322/campusrun-open/archive/refs/heads/main.zip"><strong>下载源码 ZIP</strong></a>　·　<a href="#下载与安装">安装位置</a>　·　
   <a href="#功能对照">功能对照</a>　·　
   <a href="docs/architecture.md">协议架构</a>　·　
   <a href="docs/building.md">构建指南</a>　·　
   <a href="docs/disclaimer.md">使用边界</a>
 </p>
+
+## 下载与安装
+
+[下载最新版源码 ZIP](https://github.com/claire-yan322/campusrun-open/archive/refs/heads/main.zip) 后解压，打开包含 `requirements.txt`、`src` 和 `android` 的文件夹。下文称它为项目根目录。
+
+| 平台 | 安装位置与入口 |
+| :--- | :--- |
+| Windows | 建议把解压后的项目文件夹改名为 `CampusRun`，放到 `D:\CampusRun`。在该目录打开 PowerShell，按下方步骤启动 `src\cli.py`。 |
+| macOS / Linux | 可放到 `~/CampusRun`，在该目录打开终端，使用 `python3` 运行下方命令。 |
+| Android | ZIP 内提供源码。按下方「Android 调试版构建」生成 `android/app/build/outputs/apk/debug/app-debug.apk`，再将 APK 传到手机的「下载」文件夹，点击安装。 |
 
 ## 快速开始
 
